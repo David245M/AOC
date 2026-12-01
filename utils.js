@@ -7,3 +7,6 @@ export const isInMatrix = (matrix, [y, x]) => {
     y < matrix.length &&
     x < matrix[0].length
 }
+
+export const multiply = (list) => list.reduce((acc, el) => acc * el,
+1)
