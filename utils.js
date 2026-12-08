@@ -1,6 +1,9 @@
-import { unzip } from "lodash-es";
+import { isEqual, unzip } from "lodash-es";
+
+export const stringReverse = (str) => str.split('').reverse().join('') 
 
 export const transpose = (matrix) => unzip(matrix)
+export const rotate = (matrix) => transpose(matrix).map(row => row.reverse())
 
 export const isInMatrix = (matrix, [y, x]) => {
   return y >= 0 && x >= 0 &&
@@ -9,6 +12,7 @@ export const isInMatrix = (matrix, [y, x]) => {
 }
 
 export const multiply = (list) => list.reduce((acc, el) => acc * el, 1)
+export const isAllEqual = (list) => list.every(el => isEqual(el, list[0]))
 
 export function permute(list, size, allowRepeat = false) {
   if (size === 1) return list.map(item => [item])
