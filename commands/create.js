@@ -9,13 +9,13 @@ const argv = yargs(process.argv.slice(2))
       alias: 'y',
       describe: 'Year',
       type: 'number',
-      demandOption: true
+      demandOption: true,
     },
     day: {
       alias: 'd',
       describe: 'Day of the year (1-25)',
       type: 'number',
-      demandOption: true
+      demandOption: true,
     },
   })
   .parse()
@@ -32,7 +32,6 @@ if (fs.existsSync(dayPath)) {
 }
 
 fs.mkdirSync(dayPath)
-fs.writeFileSync(path.resolve(dayPath, 'input.txt'), '')
 fs.writeFileSync(path.resolve(dayPath, 'input-test.txt'), '')
 
 const scriptContent = `function formatInput(input) {

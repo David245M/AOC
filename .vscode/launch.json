@@ -1,0 +1,71 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Debugs the day of the file open in the editor: years/<year>/day<day>/*
+      "name": "AoC: current day",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/commands/solve.js",
+      "args": [
+        "--dir",
+        "${fileDirname}",
+        "--part",
+        "${input:part}",
+        "--test=${input:test}"
+      ],
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      // Asks for year and day; use it when the open file is not inside a day folder
+      "name": "AoC: pick day",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/commands/solve.js",
+      "args": [
+        "--year",
+        "${input:year}",
+        "--day",
+        "${input:day}",
+        "--part",
+        "${input:part}",
+        "--test=${input:test}"
+      ],
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "part",
+      "type": "pickString",
+      "description": "Which part to run",
+      "options": [
+        { "label": "Both parts", "value": "both" },
+        { "label": "Part 1", "value": "1" },
+        { "label": "Part 2", "value": "2" }
+      ],
+      "default": "both"
+    },
+    {
+      "id": "test",
+      "type": "pickString",
+      "description": "Which input to use",
+      "options": [
+        { "label": "Test input (input-test.txt)", "value": "true" },
+        { "label": "Real input (input.txt)", "value": "false" }
+      ],
+      "default": "true"
+    },
+    {
+      "id": "year",
+      "type": "promptString",
+      "description": "Year",
+      "default": "2026"
+    },
+    {
+      "id": "day",
+      "type": "promptString",
+      "description": "Day"
+    }
+  ]
+}

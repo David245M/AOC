@@ -1,54 +1,66 @@
 import yargs from 'yargs/yargs'
-import { getInput } from './utils.js'
+import { getInput, parseDayPath } from './input.js'
 
 const argv = yargs(process.argv.slice(2))
-  .usage('Usage: $0 --year [num] --day [num] [--part [num] --test]')
+  .usage(
+    'Usage: $0 (--year [num] --day [num] | --dir [path]) [--part 1|2|both --test]',
+  )
   .options({
     year: {
       alias: 'y',
       describe: 'Year',
       type: 'number',
-      demandOption: true
     },
     day: {
       alias: 'd',
       describe: 'Day of the year (1-25)',
       type: 'number',
-      demandOption: true
+    },
+    dir: {
+      describe: 'Day folder or any file inside it, instead of --year and --day',
+      type: 'string',
+      conflicts: ['year', 'day'],
+      coerce: parseDayPath,
     },
     part: {
       alias: 'p',
-      describe: 'Part of the day (1-2)',
-      defaultDescription: '1,2',
-      type: 'number'
+      describe: 'Part of the day',
+      choices: ['1', '2', 'both'],
+      default: 'both',
+      type: 'string',
     },
     test: {
       alias: 't',
       describe: 'Run on test data or not',
       defaultDescription: 'false',
       type: 'boolean',
-      default: false
-    }
+      default: false,
+    },
+  })
+  .check(({ year, day, dir }) => {
+    if (dir || (year && day)) return true
+    throw new Error('Pass --year and --day, or --dir')
   })
   .parse()
 
-const { year, day, part, test } = argv
+const { part, test } = argv
+const { year, day } = argv.dir ?? argv
 
-import(`../years/${year}/day${day}/index.js`).then(({ part1, part2 }) => {
-  const partParsed = part ? `part ${part}` : 'both parts'
+const { part1, part2 } = await import(`../years/${year}/day${day}/index.js`)
+const partParsed = part === 'both' ? 'both parts' : `part ${part}`
 
-  console.log(`Running year ${year}, day ${day}, ${partParsed}${test ? ' (test)' : ''}.`)
+console.log(
+  `Running year ${year}, day ${day}, ${partParsed}${test ? ' (test)' : ''}.`,
+)
 
-  const input = getInput(year, day, test)
+const input = await getInput(year, day, test)
 
-  if (part !== 2) {
-    console.log('Part 1:')
-    console.log(part1(input))
-  }
+if (part !== '2') {
+  console.log('Part 1:')
+  console.log(part1(input))
+}
 
-  if (part !== 1) {
-    console.log('Part 2:')
-    console.log(part2(input))
-  }
-
-})
+if (part !== '1') {
+  console.log('Part 2:')
+  console.log(part2(input))
+}
