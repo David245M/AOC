@@ -1,0 +1,30 @@
+---
+interface Props {
+  count: number
+}
+
+const MAX_STARS = 2
+const { count } = Astro.props
+---
+
+<span class="stars" aria-label={`${count} of ${MAX_STARS} stars`}>
+  {
+    Array.from({ length: MAX_STARS }, (_, index) => (
+      <span class:list={{ earned: index < count }} aria-hidden="true">
+        {index < count ? '★' : '☆'}
+      </span>
+    ))
+  }
+</span>
+
+<style>
+  .stars {
+    color: var(--faint);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .earned {
+    color: var(--gold);
+  }
+</style>

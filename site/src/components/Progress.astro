@@ -1,0 +1,40 @@
+---
+interface Props {
+  value: number
+  max: number
+}
+
+const WIDTH = 24
+const { value, max } = Astro.props
+const filled = max === 0 ? 0 : Math.round((WIDTH * value) / max)
+---
+
+<span class="progress" aria-label={`${value} of ${max} stars`}>
+  <span aria-hidden="true">
+    [<span class="filled">{'█'.repeat(filled)}</span><span class="empty"
+      >{'░'.repeat(WIDTH - filled)}</span
+    >]
+  </span>
+  <span class="count">★ {value}/{max}</span>
+</span>
+
+<style>
+  .progress {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 1ch;
+    color: var(--muted);
+  }
+
+  .filled {
+    color: var(--pine);
+  }
+
+  .empty {
+    color: var(--faint);
+  }
+
+  .count {
+    color: var(--gold);
+  }
+</style>

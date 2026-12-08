@@ -1,9 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { loadEnvFile } from 'node:process'
+import { fetchFromAoc } from './aoc.js'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
-const ENV_FILE = path.resolve(ROOT, '.env')
 const DAY_PATH = /years[\\/](\d+)[\\/]day(\d+)(?:[\\/]|$)/
 
 export const parseDayPath = (dayPath) => {
@@ -16,40 +15,18 @@ export const parseDayPath = (dayPath) => {
   return { year: Number(match[1]), day: Number(match[2]) }
 }
 
+// Day numbers that have a folder in years/<year>, in order
+export const listDays = (year) =>
+  fs
+    .readdirSync(path.resolve(ROOT, `years/${year}`))
+    .map((name) => Number(name.match(/^day(\d+)$/)?.[1]))
+    .filter(Boolean)
+    .sort((a, b) => a - b)
+
 const hasContent = (file) => fs.existsSync(file) && fs.statSync(file).size > 0
 
 async function downloadInput(year, day) {
-  if (fs.existsSync(ENV_FILE)) loadEnvFile(ENV_FILE)
-
-  const session = process.env.AOC_SESSION
-
-  if (!session) {
-    throw new Error(
-      'AOC_SESSION is not set. Copy the "session" cookie from adventofcode.com into .env (see .env.example)',
-    )
-  }
-
-  const response = await fetch(
-    `https://adventofcode.com/${year}/day/${day}/input`,
-    {
-      headers: {
-        Cookie: `session=${session}`,
-        'User-Agent': process.env.AOC_USER_AGENT || 'aoc-template',
-      },
-    },
-  )
-  const body = await response.text()
-
-  if (!response.ok) {
-    // An invalid or expired cookie gets an HTML error page instead of a message
-    const reason = body.startsWith('<')
-      ? 'AOC_SESSION is invalid or has expired, copy the cookie again'
-      : body.trim()
-
-    throw new Error(
-      `Could not download the input (HTTP ${response.status}): ${reason}`,
-    )
-  }
+  const body = await fetchFromAoc(`${year}/day/${day}/input`)
 
   // AoC ends every input with a newline; the solutions expect none
   return body.replace(/\n$/, '')

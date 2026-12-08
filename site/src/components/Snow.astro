@@ -1,0 +1,49 @@
+<div class="snow" aria-hidden="true"></div>
+
+<script>
+  const FLAKES = ['*', '+', '.', '·', '❄']
+  const FLAKE_COUNT = 40
+  const snow = document.querySelector('.snow')
+  const isReduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (snow && !isReduced) {
+    for (let index = 0; index < FLAKE_COUNT; index++) {
+      const flake = document.createElement('span')
+
+      flake.textContent = FLAKES[index % FLAKES.length]
+      flake.style.setProperty('--left', `${Math.random() * 100}%`)
+      flake.style.setProperty('--size', `${10 + Math.random() * 10}px`)
+      flake.style.setProperty('--opacity', `${0.25 + Math.random() * 0.55}`)
+      flake.style.setProperty('--duration', `${9 + Math.random() * 12}s`)
+      flake.style.setProperty('--delay', `${-Math.random() * 20}s`)
+      flake.style.setProperty('--drift', `${(Math.random() - 0.5) * 120}px`)
+      snow.append(flake)
+    }
+  }
+</script>
+
+<style>
+  .snow {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .snow :global(span) {
+    position: absolute;
+    top: -2rem;
+    left: var(--left);
+    font-size: var(--size);
+    opacity: var(--opacity);
+    color: var(--frost);
+    animation: fall var(--duration) linear var(--delay) infinite;
+  }
+
+  @keyframes fall {
+    to {
+      transform: translate(var(--drift), 110vh) rotate(240deg);
+    }
+  }
+</style>

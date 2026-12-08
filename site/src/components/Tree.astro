@@ -1,0 +1,132 @@
+---
+interface Props {
+  // Share of stars collected: 0 lights no bulbs, 1 lights them all
+  ratio: number
+}
+
+const { ratio } = Astro.props
+
+const ART = String.raw`
+        ★
+       /o\
+      /.*.\
+     /o...@\
+    /..*..o.\
+   /@..o...*.\
+  /..*...@...o\
+ /o...@...*...@\
+/..*...o...@...*\
+       |||
+      \___/`
+  .split('\n')
+  .slice(1)
+
+const TRUNK_ROWS = 2
+const KIND: Record<string, string> = {
+  '★': 'star',
+  o: 'bulb berry',
+  '@': 'bulb gold',
+  '*': 'bulb frost',
+  '.': 'needle',
+  '/': 'branch',
+  '\\': 'branch',
+}
+
+const rows = ART.map((line, row) =>
+  [...line].map((char) => ({
+    char,
+    kind: row >= ART.length - TRUNK_ROWS ? 'trunk' : (KIND[char] ?? ''),
+  })),
+)
+
+// Bulbs light up in a scattered order, so a half-lit tree is not lit from the top down
+const bulbs = rows.flat().filter(({ kind }) => kind.startsWith('bulb'))
+const scatter = (index: number) => (index * 37) % 23
+const litOrder = bulbs
+  .map((_, index) => index)
+  .toSorted((a, b) => scatter(a) - scatter(b) || a - b)
+const litBulbs = new Set(
+  litOrder
+    .slice(0, Math.round(bulbs.length * ratio))
+    .map((index) => bulbs[index]),
+)
+
+// Built as one string: template whitespace inside <pre> would break the art
+const html = rows
+  .map((tokens) =>
+    tokens
+      .map((token) => {
+        if (!token.kind) return token.char
+
+        const isLit = litBulbs.has(token)
+        const delay = ((bulbs.indexOf(token) * 0.37) % 2.4).toFixed(2)
+        const style = isLit ? ` style="--delay: ${delay}s"` : ''
+
+        return `<span class="${token.kind}${isLit ? ' lit' : ''}"${style}>${token.char}</span>`
+      })
+      .join(''),
+  )
+  .join('\n')
+---
+
+<pre class="tree" aria-hidden="true" set:html={html} />
+
+<style>
+  .tree {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.15;
+    user-select: none;
+  }
+
+  .tree :global(.star) {
+    display: inline-block;
+    color: var(--gold);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  .tree :global(.branch) {
+    color: var(--pine);
+  }
+
+  .tree :global(.needle) {
+    color: color-mix(in srgb, var(--pine) 45%, transparent);
+  }
+
+  .tree :global(.trunk) {
+    color: var(--bark);
+  }
+
+  .tree :global(.bulb) {
+    color: var(--faint);
+  }
+
+  .tree :global(.bulb.lit) {
+    animation: twinkle 2.4s ease-in-out var(--delay) infinite;
+  }
+
+  .tree :global(.berry.lit) {
+    color: var(--berry);
+  }
+
+  .tree :global(.gold.lit) {
+    color: var(--gold);
+  }
+
+  .tree :global(.frost.lit) {
+    color: var(--frost);
+  }
+
+  @keyframes twinkle {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes pulse {
+    50% {
+      transform: scale(1.25);
+      filter: brightness(1.3);
+    }
+  }
+</style>

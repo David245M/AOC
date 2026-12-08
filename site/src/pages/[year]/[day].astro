@@ -1,0 +1,137 @@
+---
+import type { MarkdownInstance } from 'astro'
+import { Code } from 'astro:components'
+import Prompt from '../../components/Prompt.astro'
+import Stars from '../../components/Stars.astro'
+import Layout from '../../layouts/Layout.astro'
+import { formatPartTime, padDay } from '../../lib/format'
+import { href } from '../../lib/href'
+import { getSolutionFiles, getYears, puzzleUrl } from '../../lib/years'
+
+export function getStaticPaths() {
+  return getYears().flatMap(({ days }) => {
+    const solved = days.filter((day) => day.hasSolution)
+
+    return solved.map((info, index) => ({
+      params: { year: String(info.year), day: String(info.day) },
+      props: {
+        info,
+        previousDay: solved[index - 1]?.day,
+        nextDay: solved[index + 1]?.day,
+      },
+    }))
+  })
+}
+
+const { info, previousDay, nextDay } = Astro.props
+const { year, day } = info
+const files = getSolutionFiles(year, day)
+// Optional write-ups: years/<year>/day<day>/notes.md
+const writeUps = import.meta.glob<MarkdownInstance<Record<string, unknown>>>(
+  '../../../../years/*/day*/notes.md',
+)
+const loadNotes = writeUps[`../../../../years/${year}/day${day}/notes.md`]
+const Notes = loadNotes ? (await loadNotes()).Content : null
+const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
+---
+
+<Layout
+  title={`${heading} · ${year} · december.log`}
+  crumbs={[
+    { label: String(year), href: href(year) },
+    { label: `day${padDay(day)}`, href: href(year, day) },
+  ]}
+>
+  <header class="heading">
+    <h1>{heading}</h1>
+    <p class="meta">
+      <Stars count={info.stars} />
+      <span>part 1 · {formatPartTime(info.time[0])}</span>
+      <span>part 2 · {formatPartTime(info.time[1])}</span>
+      <a href={puzzleUrl(year, day)}>puzzle on Advent of Code ↗</a>
+    </p>
+  </header>
+
+  {
+    Notes && (
+      <section class="notes">
+        <Prompt command="cat notes.md" />
+        <div class="prose">
+          <Notes />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    files.map((file, index) => (
+      <section>
+        <Prompt command={`cat ${file.name}`} hasCaret={index === files.length - 1} />
+        <Code code={file.code} lang="js" theme="vitesse-dark" />
+      </section>
+    ))
+  }
+
+  <nav class="pager" aria-label="Other days">
+    {previousDay ? <a href={href(year, previousDay)}>← day {previousDay}</a> : <span />}
+    <a href={href(year)}>all of {year}</a>
+    {nextDay ? <a href={href(year, nextDay)}>day {nextDay} →</a> : <span />}
+  </nav>
+</Layout>
+
+<style>
+  .heading {
+    display: grid;
+    gap: 8px;
+  }
+
+  h1 {
+    color: var(--gold);
+    font-size: 24px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .prose {
+    padding: 4px 20px;
+    border-left: 2px solid var(--pine);
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    margin: 1.2em 0 0.4em;
+    color: var(--gold);
+  }
+
+  .prose :global(h2)::before {
+    content: '## ';
+    color: var(--faint);
+  }
+
+  .prose :global(h3)::before {
+    content: '### ';
+    color: var(--faint);
+  }
+
+  .prose :global(:not(pre) > code) {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--raised);
+    color: var(--frost);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+  }
+</style>

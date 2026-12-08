@@ -1,8 +1,6 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import yargs from 'yargs/yargs'
-import { getInput } from './input.js'
-import { formatTime, measure } from './measure.js'
+import { getInput, listDays } from './input.js'
+import { formatTime, timePart } from './measure.js'
 
 const { year } = yargs(process.argv.slice(2))
   .usage('Usage: $0 --year [num]')
@@ -15,26 +13,6 @@ const { year } = yargs(process.argv.slice(2))
     },
   })
   .parse()
-
-const days = fs
-  .readdirSync(path.resolve(import.meta.dirname, `../years/${year}`))
-  .map((name) => Number(name.match(/^day(\d+)$/)?.[1]))
-  .filter(Boolean)
-  .sort((a, b) => a - b)
-
-// Solutions often log while debugging: keep that out of the table and the timing
-function timePart(solve, input) {
-  const log = console.log
-  console.log = () => {}
-
-  try {
-    return { time: measure(() => solve(input)).time }
-  } catch (error) {
-    return { error }
-  } finally {
-    console.log = log
-  }
-}
 
 const row = (...cells) =>
   console.log(
@@ -50,7 +28,7 @@ let total = 0
 console.log(`Year ${year}, real input\n`)
 row('Day', 'Part 1', 'Part 2')
 
-for (const day of days) {
+for (const day of listDays(year)) {
   try {
     const { part1, part2 } = await import(`../years/${year}/day${day}/index.js`)
     const input = await getInput(year, day, false)

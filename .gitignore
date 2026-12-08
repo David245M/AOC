@@ -1,3 +1,5 @@
 node_modules/
 .env
 years/**/input.txt
+site/dist/
+site/.astro/

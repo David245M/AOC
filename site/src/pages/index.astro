@@ -1,0 +1,177 @@
+---
+import Progress from '../components/Progress.astro'
+import Prompt from '../components/Prompt.astro'
+import Tree from '../components/Tree.astro'
+import Layout from '../layouts/Layout.astro'
+import { author } from '../lib/author'
+import { href } from '../lib/href'
+import { getYears } from '../lib/years'
+
+const years = getYears()
+const stars = years.reduce((sum, year) => sum + year.stars, 0)
+const maxStars = years.reduce((sum, year) => sum + year.maxStars, 0)
+
+const DAY_GLYPH = ['·', '☆', '★']
+const AVATAR_SIZE = 64
+---
+
+<Layout title={`december.log · ${author.name}`}>
+  <section class="hero">
+    <Tree ratio={maxStars === 0 ? 0 : stars / maxStars} />
+    <div class="intro">
+      <h1>december.log</h1>
+      <Prompt command="whoami" />
+      <a class="author" href={author.profileUrl}>
+        <img
+          class="avatar"
+          src={author.avatarUrl(AVATAR_SIZE)}
+          srcset={`${author.avatarUrl(AVATAR_SIZE * 2)} 2x, ${author.avatarUrl(AVATAR_SIZE * 3)} 3x`}
+          alt=""
+          width={AVATAR_SIZE}
+          height={AVATAR_SIZE}
+        />
+        <span class="who">
+          <span class="name">{author.name}</span>
+          <span class="login">@{author.login}</span>
+        </span>
+      </a>
+      <p class="muted">
+        My Advent of Code solutions in JavaScript, one puzzle at a time. The tree
+        lights up with every star I collect.
+      </p>
+      <p>
+        <span class="gold">★ {stars}</span>{' '}
+        <span class="muted">stars so far ·</span>{' '}
+        <a href={author.repositoryUrl}>source on GitHub</a>
+      </p>
+    </div>
+  </section>
+
+  <Prompt command="ls years" hasCaret />
+  <ul class="years">
+    {
+      years.map((year, index) => (
+        <li class="rise-in" style={`--i: ${index}`}>
+          <a class="card" href={href(year.year)}>
+            <span class="year">{year.year}</span>
+            <span class="calendar" aria-hidden="true">
+              {year.days.map((day) => (
+                <span class={`day-${day.stars}`}>{DAY_GLYPH[day.stars]}</span>
+              ))}
+            </span>
+            <Progress value={year.stars} max={year.maxStars} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px 48px;
+  }
+
+  .intro {
+    flex: 1 1 280px;
+  }
+
+  h1 {
+    color: var(--gold);
+    font-size: 32px;
+  }
+
+  .intro :global(.prompt) {
+    margin: 12px 0 8px;
+  }
+
+  .author {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--text);
+  }
+
+  .author:hover {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .author:hover .name {
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .avatar {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--raised);
+  }
+
+  .who {
+    display: grid;
+  }
+
+  .name {
+    font-weight: 700;
+    font-size: 17px;
+  }
+
+  .login {
+    color: var(--muted);
+  }
+
+  .years {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--raised);
+    color: var(--text);
+  }
+
+  .card:hover {
+    border-color: var(--pine);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .card:hover .year {
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .year {
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .calendar {
+    letter-spacing: 0.15em;
+  }
+
+  .day-0 {
+    color: var(--faint);
+  }
+
+  .day-1,
+  .day-2 {
+    color: var(--gold);
+  }
+</style>

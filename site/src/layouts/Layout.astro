@@ -1,0 +1,162 @@
+---
+import '../styles/global.css'
+import Snow from '../components/Snow.astro'
+import { author } from '../lib/author'
+import { href } from '../lib/href'
+
+interface Crumb {
+  label: string
+  href: string
+}
+
+interface Props {
+  title: string
+  description?: string
+  crumbs?: Crumb[]
+}
+
+const {
+  title,
+  description = `${author.name}'s Advent of Code solutions in JavaScript, one puzzle at a time.`,
+  crumbs = [],
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${href()}favicon.svg`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+    />
+  </head>
+  <body>
+    <Snow />
+    <div class="window">
+      <header class="titlebar">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <nav class="crumbs" aria-label="Breadcrumbs">
+          <a href={href()}>~/december.log</a>
+          {
+            crumbs.map((crumb) => (
+              <>
+                <span class="slash">/</span>
+                <a href={crumb.href}>{crumb.label}</a>
+              </>
+            ))
+          }
+        </nav>
+      </header>
+      <main>
+        <slot />
+      </main>
+      <footer>
+        <span>
+          Solutions by <a href={author.profileUrl}>{author.name}</a>. Puzzles are
+          from <a href="https://adventofcode.com">Advent of Code</a> by Eric Wastl;
+          this log is unofficial and not affiliated with it.
+        </span>
+        <a href={author.repositoryUrl}>source on GitHub</a>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  .window {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 40px auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--window);
+    backdrop-filter: blur(3px);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .lights {
+    display: flex;
+    gap: 6px;
+  }
+
+  .lights i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--berry);
+  }
+
+  .lights i:nth-child(2) {
+    background: var(--gold);
+  }
+
+  .lights i:nth-child(3) {
+    background: var(--pine);
+  }
+
+  .crumbs {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .crumbs a {
+    color: var(--muted);
+  }
+
+  .crumbs a:last-child {
+    color: var(--text);
+  }
+
+  .slash {
+    padding: 0 0.15ch;
+  }
+
+  main {
+    padding: 28px 32px 36px;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding: 14px 32px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 720px) {
+    .window {
+      margin: 16px;
+    }
+
+    main {
+      padding: 20px 16px 28px;
+    }
+
+    footer {
+      padding: 14px 16px;
+    }
+  }
+</style>

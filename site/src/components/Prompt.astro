@@ -1,0 +1,39 @@
+---
+interface Props {
+  command: string
+  // A blinking caret marks the prompt the visitor is "at"
+  hasCaret?: boolean
+}
+
+const { command, hasCaret = false } = Astro.props
+---
+
+<p class:list={['prompt', { caret: hasCaret }]}>
+  <span class="sigil" aria-hidden="true">$</span>
+  {command}
+</p>
+
+<style>
+  .prompt {
+    margin: 2rem 0 0.75rem;
+    color: var(--text);
+  }
+
+  .sigil {
+    margin-right: 1ch;
+    color: var(--pine);
+  }
+
+  .caret::after {
+    content: '▌';
+    margin-left: 0.25ch;
+    color: var(--pine);
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>

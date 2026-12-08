@@ -9,5 +9,17 @@
   },
   "rules": {
     "eslint/no-undef": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["site/**"],
+      "env": {
+        "browser": true
+      },
+      "globals": {
+        "Astro": "readonly",
+        "__YEARS_DIR__": "readonly"
+      }
+    }
+  ]
 }

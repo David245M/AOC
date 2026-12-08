@@ -1,10 +1,10 @@
 # Advent of Code
 
-[Advent of Code](https://adventofcode.com) solutions in plain JavaScript, plus a small CLI that scaffolds a day, downloads its input, and runs or debugs the solution.
+[Advent of Code](https://adventofcode.com) solutions in plain JavaScript, plus a small CLI that scaffolds a day, downloads its input, and runs or debugs the solution. A static site, `december.log`, shows the results of every year and the code of each solution.
 
 ## Requirements
 
-- Node.js 22 or newer (the version is pinned for [Volta](https://volta.sh) in `package.json`)
+- Node.js 24 (pinned for [Volta](https://volta.sh) in `package.json`; the site needs at least 22.23)
 - Yarn 1
 - An adventofcode.com account
 
@@ -17,10 +17,10 @@ cp .env.example .env
 
 Fill in `.env`:
 
-| Variable | What to put there |
-| --- | --- |
-| `AOC_SESSION` | The `session` cookie of adventofcode.com. Log in, open DevTools → Application → Cookies → `https://adventofcode.com`, and copy the value of `session`. |
-| `AOC_USER_AGENT` | Who is making the requests, for example `github.com/<user>/<repo> by <email>`. The AoC author asks automated tools to identify themselves. |
+| Variable         | What to put there                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AOC_SESSION`    | The `session` cookie of adventofcode.com. Log in, open DevTools → Application → Cookies → `https://adventofcode.com`, and copy the value of `session`. |
+| `AOC_USER_AGENT` | Who is making the requests, for example `github.com/<user>/<repo> by <email>`. The AoC author asks automated tools to identify themselves.             |
 
 `.env` is gitignored. Never commit the session cookie: it gives access to your account.
 
@@ -41,25 +41,29 @@ yarn start -y 2026 -d 9
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `yarn new -y <year> -d <day>` | Creates `years/<year>/day<day>/` with `index.js` and an empty `input-test.txt`. Fails if the day already exists. |
-| `yarn start <options>` | Runs a solution once. On the real input, prints how long each part took. |
-| `yarn dev <options>` | Same as `start`, but re-runs whenever `utils.js` or a file under `years/` changes. |
-| `yarn bench -y <year>` | Runs every day of the year on the real input and prints a table of times per part. |
-| `yarn lint` | Lints with [oxlint](https://oxc.rs/docs/guide/usage/linter). |
-| `yarn format` | Formats with [Biome](https://biomejs.dev). |
-| `yarn format:check` | Reports files that are not formatted, without changing them. |
+| Command                             | What it does                                                                                                     |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `yarn new -y <year> -d <day>`       | Creates `years/<year>/day<day>/` with `index.js` and an empty `input-test.txt`. Fails if the day already exists. |
+| `yarn start <options>`              | Runs a solution once. On the real input, prints how long each part took.                                         |
+| `yarn dev <options>`                | Same as `start`, but re-runs whenever `utils.js` or a file under `years/` changes.                               |
+| `yarn bench -y <year>`              | Runs every day of the year on the real input and prints a table of times per part.                               |
+| `yarn results -y <year> [-d <day>]` | Saves titles, stars and times for the [site](#site).                                                             |
+| `yarn site:dev`                     | Serves the site with live reload at `http://localhost:4321`.                                                     |
+| `yarn site:build`                   | Builds the site into `site/dist`.                                                                                |
+| `yarn site:check`                   | Type-checks the site.                                                                                            |
+| `yarn lint`                         | Lints with [oxlint](https://oxc.rs/docs/guide/usage/linter).                                                     |
+| `yarn format`                       | Formats with [Biome](https://biomejs.dev).                                                                       |
+| `yarn format:check`                 | Reports files that are not formatted, without changing them.                                                     |
 
 Options of `start` and `dev`:
 
-| Option | Meaning |
-| --- | --- |
-| `-y, --year <year>` | Year of the puzzle. |
-| `-d, --day <day>` | Day of the puzzle. |
-| `--dir <path>` | Day folder or any file inside it, instead of `--year` and `--day`. |
-| `-p, --part <1\|2\|both>` | Which part to run. Default: `both`. |
-| `-t, --test` | Use `input-test.txt` instead of `input.txt`. |
+| Option                    | Meaning                                                            |
+| ------------------------- | ------------------------------------------------------------------ |
+| `-y, --year <year>`       | Year of the puzzle.                                                |
+| `-d, --day <day>`         | Day of the puzzle.                                                 |
+| `--dir <path>`            | Day folder or any file inside it, instead of `--year` and `--day`. |
+| `-p, --part <1\|2\|both>` | Which part to run. Default: `both`.                                |
+| `-t, --test`              | Use `input-test.txt` instead of `input.txt`.                       |
 
 ```sh
 yarn start -y 2024 -d 1 -p 2             # part 2 on the real input
@@ -111,14 +115,14 @@ export function part2(input) {
 - A day folder can hold extra modules, for example `years/2026/day5/buttons.js`.
 - [`lodash-es`](https://lodash.com/docs) is installed. Shared helpers live in [`utils.js`](utils.js):
 
-| Helper | What it does |
-| --- | --- |
-| `stringReverse(str)` | Reverses a string. |
-| `transpose(matrix)` | Swaps rows and columns. |
-| `rotate(matrix)` | Rotates a matrix 90° clockwise. |
-| `isInMatrix(matrix, [y, x])` | Checks that a point is inside the matrix. |
-| `multiply(list)` | Multiplies all numbers in a list. |
-| `isAllEqual(list)` | Checks that all items are deeply equal. |
+| Helper                             | What it does                                                                  |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| `stringReverse(str)`               | Reverses a string.                                                            |
+| `transpose(matrix)`                | Swaps rows and columns.                                                       |
+| `rotate(matrix)`                   | Rotates a matrix 90° clockwise.                                               |
+| `isInMatrix(matrix, [y, x])`       | Checks that a point is inside the matrix.                                     |
+| `multiply(list)`                   | Multiplies all numbers in a list.                                             |
+| `isAllEqual(list)`                 | Checks that all items are deeply equal.                                       |
 | `permute(list, size, allowRepeat)` | All ordered selections of `size` items; with `allowRepeat`, items may repeat. |
 
 ## Inputs
@@ -131,11 +135,52 @@ To download an input again, delete or empty its `input.txt`.
 
 If the download fails, the error says why:
 
-| Error | Fix |
-| --- | --- |
-| `AOC_SESSION is not set` | Create `.env` from `.env.example` and add the cookie. |
-| `HTTP 500 … invalid or has expired` | Copy the `session` cookie from the browser again. |
-| `HTTP 404` | The puzzle has not unlocked yet. Puzzles unlock at midnight US Eastern Time (UTC−5). |
+| Error                               | Fix                                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `AOC_SESSION is not set`            | Create `.env` from `.env.example` and add the cookie.                                |
+| `HTTP 500 … invalid or has expired` | Copy the `session` cookie from the browser again.                                    |
+| `HTTP 404`                          | The puzzle has not unlocked yet. Puzzles unlock at midnight US Eastern Time (UTC−5). |
+
+## Site
+
+`december.log` is a static site built with [Astro](https://astro.build) from the repository and hosted on GitHub Pages. It has three kinds of pages:
+
+- **Home**: who solved the puzzles, every year with its stars, and an ASCII tree that lights up as stars are collected.
+- **Year**: a table of the days with puzzle titles, stars and the time of each part. Each day opens its solution.
+- **Day**: the write-up, if there is one, the code of every module of the day, and a link to the puzzle.
+
+### Author
+
+The site introduces the author from two fields of `package.json`:
+
+- `author`: the name to show. An email in it, as in `Name <email>`, is never published.
+- `repository`: `github:<user>/<repo>`. It gives the GitHub profile, the avatar and the link to the source.
+
+If you use this repository as a template, change both.
+
+### Updating the results
+
+The build runs on GitHub, where there are no inputs and no session cookie, so the data comes from a file you commit: `years/<year>/results.json`. After you solve a day, refresh it:
+
+```sh
+yarn results -y 2026 -d 9    # one day
+yarn results -y 2026         # every day of the year
+```
+
+`yarn results` reads the puzzle title and your stars from the puzzle page on adventofcode.com, times both parts on your input, and saves the file. Days that already have both stars are not requested again. It waits a second between requests.
+
+### Writing up a solution
+
+Add `years/<year>/day<day>/notes.md` in Markdown. The day page shows it above the code.
+
+### Deploying
+
+1. In the repository on GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**. This is needed once.
+2. Push to `main`. The [`Site` workflow](.github/workflows/site.yml) builds the site and deploys it to `https://<user>.github.io/<repo>/`.
+
+The workflow runs only when the site, the solutions or the dependencies change. To deploy by hand, run it from the **Actions** tab.
+
+The site borrows the mood of December puzzles: a terminal window, monospace text, ASCII art and snow. It does not copy the look of Advent of Code: the AoC author [asks websites not to](https://adventofcode.com/about#faq_copying).
 
 ## Debugging in VS Code
 
@@ -158,12 +203,20 @@ commands/
   create.js            scaffolds a day (yarn new)
   solve.js             runs a day (yarn start, yarn dev)
   bench.js             times every day of a year (yarn bench)
+  results.js           saves data for the site (yarn results)
   input.js             finds and downloads inputs
+  aoc.js               requests to adventofcode.com
   measure.js           times a function
-years/<year>/day<day>/
-  index.js             the solution: part1 and part2
-  input-test.txt       the example from the puzzle text
-  input.txt            your input (downloaded, gitignored)
+years/<year>/
+  results.json         titles, stars and times for the site
+  day<day>/
+    index.js           the solution: part1 and part2
+    notes.md           optional write-up for the site
+    input-test.txt     the example from the puzzle text
+    input.txt          your input (downloaded, gitignored)
+site/                  the Astro site
+  src/pages/           home, year and day pages
+  src/components/      tree, snow, stars and other pieces
 utils.js               shared helpers
 .env.example           template for .env
 ```

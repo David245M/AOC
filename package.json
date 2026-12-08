@@ -8,10 +8,15 @@
     "start": "node commands/solve",
     "dev": "node --watch-path=years --watch-path=utils.js --watch-preserve-output commands/solve",
     "bench": "node commands/bench",
+    "results": "node commands/results",
+    "site:dev": "cd site && astro dev",
+    "site:build": "cd site && astro build",
+    "site:preview": "cd site && astro preview",
     "lint": "oxlint",
     "format": "biome format --write",
     "format:check": "biome format",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "site:check": "cd site && astro check"
   },
   "keywords": [
     "AOC",
@@ -19,17 +24,22 @@
     "cli"
   ],
   "author": "Michael Kokadii <misha2479k@gmail.com>",
+  "repository": "github:David245M/AOC",
   "license": "ISC",
   "dependencies": {
     "lodash-es": "^4.17.21",
     "yargs": "^17.7.2"
   },
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
     "@biomejs/biome": "2.6.10",
-    "oxlint": "1.97.0"
+    "@types/node": "24.19.4",
+    "astro": "7.4.14",
+    "oxlint": "1.97.0",
+    "typescript": "6.0.3"
   },
   "volta": {
-    "node": "22.12.0",
+    "node": "24.19.0",
     "yarn": "1.22.22"
   }
 }

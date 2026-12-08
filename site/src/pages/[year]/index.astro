@@ -1,0 +1,131 @@
+---
+import BigDigits from '../../components/BigDigits.astro'
+import Progress from '../../components/Progress.astro'
+import Prompt from '../../components/Prompt.astro'
+import Stars from '../../components/Stars.astro'
+import Layout from '../../layouts/Layout.astro'
+import { formatPartTime, padDay } from '../../lib/format'
+import { href } from '../../lib/href'
+import { getYears } from '../../lib/years'
+
+export function getStaticPaths() {
+  return getYears().map((info) => ({
+    params: { year: String(info.year) },
+    props: { info },
+  }))
+}
+
+const { info } = Astro.props
+---
+
+<Layout
+  title={`${info.year} · december.log`}
+  crumbs={[{ label: String(info.year), href: href(info.year) }]}
+>
+  <header class="heading">
+    <BigDigits text={String(info.year)} />
+    <Progress value={info.stars} max={info.maxStars} />
+  </header>
+
+  <Prompt command={`cat years/${info.year}/results`} hasCaret />
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">day</th>
+          <th scope="col">puzzle</th>
+          <th scope="col">stars</th>
+          <th scope="col" class="time">part 1</th>
+          <th scope="col" class="time">part 2</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          info.days.map((day, index) => (
+            <tr class:list={['rise-in', { unsolved: !day.hasSolution }]} style={`--i: ${index}`}>
+              <td>
+                {day.hasSolution ? (
+                  <a href={href(info.year, day.day)}>{padDay(day.day)}</a>
+                ) : (
+                  padDay(day.day)
+                )}
+              </td>
+              <td>
+                {day.hasSolution ? (
+                  <a href={href(info.year, day.day)}>{day.title || 'solution'}</a>
+                ) : (
+                  <span class="faint">—</span>
+                )}
+              </td>
+              <td>
+                <Stars count={day.stars} />
+              </td>
+              <td class="time">{formatPartTime(day.time[0])}</td>
+              <td class="time">{formatPartTime(day.time[1])}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="muted note">
+    Open a day to see its solution and a link to the puzzle on Advent of Code.
+  </p>
+</Layout>
+
+<style>
+  .heading {
+    display: grid;
+    gap: 16px;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+  }
+
+  th {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 400;
+    text-align: left;
+  }
+
+  td {
+    padding: 7px 12px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  tbody tr:hover {
+    background: var(--raised);
+  }
+
+  tbody tr:hover td:first-child::before {
+    content: '>';
+    margin-left: -1.5ch;
+    position: absolute;
+    color: var(--pine);
+  }
+
+  .time {
+    text-align: right;
+    color: var(--muted);
+  }
+
+  .unsolved,
+  .unsolved .time,
+  .faint {
+    color: var(--faint);
+  }
+
+  .note {
+    margin-top: 16px;
+    font-size: 12px;
+  }
+</style>

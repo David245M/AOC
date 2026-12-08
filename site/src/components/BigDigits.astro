@@ -1,0 +1,39 @@
+---
+interface Props {
+  text: string
+}
+
+// A 3×5 block font for digits
+const GLYPHS: Record<string, string[]> = {
+  '0': ['███', '█ █', '█ █', '█ █', '███'],
+  '1': [' █ ', '██ ', ' █ ', ' █ ', '███'],
+  '2': ['███', '  █', '███', '█  ', '███'],
+  '3': ['███', '  █', ' ██', '  █', '███'],
+  '4': ['█ █', '█ █', '███', '  █', '  █'],
+  '5': ['███', '█  ', '███', '  █', '███'],
+  '6': ['███', '█  ', '███', '█ █', '███'],
+  '7': ['███', '  █', ' █ ', ' █ ', ' █ '],
+  '8': ['███', '█ █', '███', '█ █', '███'],
+  '9': ['███', '█ █', '███', '  █', '███'],
+}
+const HEIGHT = GLYPHS['0'].length
+
+const { text } = Astro.props
+const lines = Array.from({ length: HEIGHT }, (_, row) =>
+  [...text].map((char) => GLYPHS[char]?.[row] ?? '   ').join(' '),
+)
+---
+
+<pre class="big-digits" role="img" aria-label={text}>{lines.join('\n')}</pre>
+
+<style>
+  .big-digits {
+    display: inline-block;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1;
+    background: linear-gradient(100deg, var(--pine), var(--frost) 60%, var(--gold));
+    background-clip: text;
+    color: transparent;
+  }
+</style>

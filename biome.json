@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/*.txt"]
+    "includes": ["**", "!**/*.txt", "!years/*/results.json"]
   },
   "formatter": {
     "indentStyle": "space"
