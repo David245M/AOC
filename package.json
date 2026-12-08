@@ -7,6 +7,9 @@
     "create": "node commands/create",
     "start": "node commands/solve",
     "dev": "node --watch-path=years --watch-preserve-output commands/solve",
+    "lint": "oxlint",
+    "format": "biome format --write",
+    "format:check": "biome format",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
@@ -21,9 +24,8 @@
     "yargs": "^17.7.2"
   },
   "devDependencies": {
-    "@eslint/js": "^9.16.0",
-    "eslint": "^9.16.0",
-    "globals": "^15.13.0"
+    "@biomejs/biome": "2.6.10",
+    "oxlint": "1.97.0"
   },
   "volta": {
     "node": "22.12.0",
