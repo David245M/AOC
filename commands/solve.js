@@ -1,5 +1,6 @@
 import yargs from 'yargs/yargs'
 import { getInput, parseDayPath } from './input.js'
+import { formatTime, measure } from './measure.js'
 
 const argv = yargs(process.argv.slice(2))
   .usage(
@@ -55,12 +56,15 @@ console.log(
 
 const input = await getInput(year, day, test)
 
-if (part !== '2') {
-  console.log('Part 1:')
-  console.log(part1(input))
+const runPart = (label, solve) => {
+  console.log(`${label}:`)
+
+  const { result, time } = measure(() => solve(input))
+
+  console.log(result)
+
+  if (!test) console.log(`Time: ${formatTime(time)}`)
 }
 
-if (part !== '1') {
-  console.log('Part 2:')
-  console.log(part2(input))
-}
+if (part !== '2') runPart('Part 1', part1)
+if (part !== '1') runPart('Part 2', part2)

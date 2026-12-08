@@ -4,9 +4,10 @@
   "type": "module",
   "description": "Advent of Code CLI template",
   "scripts": {
-    "create": "node commands/create",
+    "new": "node commands/create",
     "start": "node commands/solve",
-    "dev": "node --watch-path=years --watch-preserve-output commands/solve",
+    "dev": "node --watch-path=years --watch-path=utils.js --watch-preserve-output commands/solve",
+    "bench": "node commands/bench",
     "lint": "oxlint",
     "format": "biome format --write",
     "format:check": "biome format",
