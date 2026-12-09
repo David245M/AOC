@@ -28,14 +28,25 @@ export const WORKING_TRACES = [
   TILE.BOTTOM_LEFT,
 ]
 
-export const CORNER_TO_TILE = {
-  [`${DIRECTION.TOP}-${DIRECTION.RIGHT}`]: TILE.BOTTOM_LEFT,
-  [`${DIRECTION.TOP}-${DIRECTION.BOTTOM}`]: TILE.VERTICAL,
-  [`${DIRECTION.RIGHT}-${DIRECTION.BOTTOM}`]: TILE.TOP_LEFT,
-  [`${DIRECTION.RIGHT}-${DIRECTION.LEFT}`]: TILE.HORISONTAL,
-  [`${DIRECTION.BOTTOM}-${DIRECTION.LEFT}`]: TILE.TOP_RIGHT,
-  [`${DIRECTION.TOP}-${DIRECTION.LEFT}`]: TILE.BOTTOM_RIGHT
+export const TILE_TO_CORNER = {
+  [TILE.BOTTOM_LEFT]: [DIRECTION.TOP, DIRECTION.RIGHT],
+  [TILE.VERTICAL]: [DIRECTION.TOP, DIRECTION.BOTTOM],
+  [TILE.TOP_LEFT]: [DIRECTION.RIGHT, DIRECTION.BOTTOM],
+  [TILE.HORISONTAL]: [DIRECTION.RIGHT, DIRECTION.LEFT],
+  [TILE.TOP_RIGHT]: [DIRECTION.BOTTOM, DIRECTION.LEFT],
+  [TILE.BOTTOM_RIGHT]: [DIRECTION.TOP, DIRECTION.LEFT],
 }
+
+export const getDirectionsKey = (directions) => directions.join('-')
+
+export const CORNER_TO_TILE = Object.fromEntries(
+  Object.entries(TILE_TO_CORNER)
+    .map(([tile, directions]) => [
+      [getDirectionsKey(directions), tile],
+      [getDirectionsKey(directions.reverse()), tile]
+    ])
+    .flat()
+)
 
 export const DIRECTION_TO_POSITION_DIFF = {
   [DIRECTION.TOP]: [-1, 0],

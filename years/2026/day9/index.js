@@ -1,5 +1,5 @@
 import { mapValues, sum } from "lodash-es"
-import { DIRECTION_TO_POSITION_DIFF, CORNER_TO_TILE, DIRECTION, TILE_TO_TIME, TILE, WORKING_TRACES, DIRECTIONS, DIRECTION_TO_RELATIVE_TILES } from "./constants.js"
+import { DIRECTION_TO_POSITION_DIFF, CORNER_TO_TILE, TILE_TO_TIME, TILE, WORKING_TRACES, DIRECTION_TO_RELATIVE_TILES, getDirectionsKey, DIRECTIONS } from "./constants.js"
 
 function formatInput(input) {
   return input.split('\n').map((row) => row.split(''))
@@ -18,18 +18,12 @@ function getAvailableDirections(map, i, j) {
     ([di, dj]) => getTile(map, i + di, j + dj)
   )
 
-  if ([TILE.DAMAGED, TILE.VERTICAL, TILE.TOP_LEFT, TILE.TOP_RIGHT].includes(relatives[DIRECTION.TOP])) {
-    directions.push(DIRECTION.TOP)
-  }
-  if ([TILE.DAMAGED, TILE.HORISONTAL, TILE.TOP_RIGHT, TILE.BOTTOM_RIGHT].includes(relatives[DIRECTION.RIGHT])) {
-    directions.push(DIRECTION.RIGHT)
-  }
-  if ([TILE.DAMAGED, TILE.VERTICAL, TILE.BOTTOM_LEFT, TILE.BOTTOM_RIGHT].includes(relatives[DIRECTION.BOTTOM])) {
-    directions.push(DIRECTION.BOTTOM)
-  }
-  if ([TILE.DAMAGED, TILE.HORISONTAL, TILE.TOP_LEFT, TILE.BOTTOM_LEFT].includes(relatives[DIRECTION.LEFT])) {
-    directions.push(DIRECTION.LEFT)
-  }
+  DIRECTIONS.forEach((direction) => {
+    const validTileValues = [TILE.DAMAGED, ...DIRECTION_TO_RELATIVE_TILES[direction]]
+    if (validTileValues.includes(relatives[direction])) {
+      directions.push(direction)
+    }
+  })
 
   const availableDirections = Object.entries(relatives)
     .filter(([dir, tile]) => directions.includes(dir) && WORKING_TRACES.includes(tile))
@@ -42,7 +36,7 @@ function getAvailableDirections(map, i, j) {
   return directions
 }
 
-function fillMap(startMap) {
+function deduceMap(startMap) {
   const map = [...startMap]
   let changed
   do {
@@ -55,7 +49,7 @@ function fillMap(startMap) {
         
         const availableDirections = getAvailableDirections(map, i, j)
         if (availableDirections.length < 3) {
-          const newItem = CORNER_TO_TILE[availableDirections.join('-')]
+          const newItem = CORNER_TO_TILE[getDirectionsKey(availableDirections)]
           map[i][j] = newItem
           changed++
         }
@@ -77,7 +71,7 @@ function getTileTime(tile, i, j) {
 export function part1(input) {
   const startMap = formatInput(input)
 
-  const map = fillMap(startMap)
+  const map = deduceMap(startMap)
 
   const time = sum(map.map((row, i) => sum(row.map((tile, j) => getTileTime(tile, i, j)))))
   return time
