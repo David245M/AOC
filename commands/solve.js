@@ -1,6 +1,7 @@
 import yargs from 'yargs/yargs'
-import { getInput, parseDayPath } from './input.js'
+import { getInput } from './input.js'
 import { formatTime, measure } from './measure.js'
+import { parseDayPath } from './years.js'
 
 const argv = yargs(process.argv.slice(2))
   .usage(

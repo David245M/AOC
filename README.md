@@ -41,19 +41,19 @@ yarn start -y 2026 -d 9
 
 ## Commands
 
-| Command                             | What it does                                                                                                     |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `yarn new -y <year> -d <day>`       | Creates `years/<year>/day<day>/` with `index.js` and an empty `input-test.txt`. Fails if the day already exists. |
-| `yarn start <options>`              | Runs a solution once. On the real input, prints how long each part took.                                         |
-| `yarn dev <options>`                | Same as `start`, but re-runs whenever `utils.js` or a file under `years/` changes.                               |
-| `yarn bench -y <year>`              | Runs every day of the year on the real input and prints a table of times per part.                               |
-| `yarn results -y <year> [-d <day>]` | Saves titles, stars and times for the [site](#site).                                                             |
-| `yarn site:dev`                     | Serves the site with live reload at `http://localhost:4321`.                                                     |
-| `yarn site:build`                   | Builds the site into `site/dist`.                                                                                |
-| `yarn site:check`                   | Type-checks the site.                                                                                            |
-| `yarn lint`                         | Lints with [oxlint](https://oxc.rs/docs/guide/usage/linter).                                                     |
-| `yarn format`                       | Formats with [Biome](https://biomejs.dev).                                                                       |
-| `yarn format:check`                 | Reports files that are not formatted, without changing them.                                                     |
+| Command                               | What it does                                                                                                     |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `yarn new -y <year> -d <day>`         | Creates `years/<year>/day<day>/` with `index.js` and an empty `input-test.txt`. Fails if the day already exists. |
+| `yarn start <options>`                | Runs a solution once. On the real input, prints how long each part took.                                         |
+| `yarn dev <options>`                  | Same as `start`, but re-runs whenever `utils.js` or a file under `years/` changes.                               |
+| `yarn bench -y <year>`                | Runs every day of the year on the real input and prints a table of times per part.                               |
+| `yarn results [-y <year> [-d <day>]]` | Saves titles, stars and times for the [site](#site). The deploy runs it for you.                                 |
+| `yarn site:dev`                       | Serves the site with live reload at `http://localhost:4321`.                                                     |
+| `yarn site:build`                     | Builds the site into `site/dist`.                                                                                |
+| `yarn site:check`                     | Type-checks the site.                                                                                            |
+| `yarn lint`                           | Lints with [oxlint](https://oxc.rs/docs/guide/usage/linter).                                                     |
+| `yarn format`                         | Formats with [Biome](https://biomejs.dev).                                                                       |
+| `yarn format:check`                   | Reports files that are not formatted, without changing them.                                                     |
 
 Options of `start` and `dev`:
 
@@ -160,14 +160,28 @@ If you use this repository as a template, change both.
 
 ### Updating the results
 
-The build runs on GitHub, where there are no inputs and no session cookie, so the data comes from a file you commit: `years/<year>/results.json`. After you solve a day, refresh it:
+Every deploy updates the titles, stars and times itself: you only push the solution. The data is kept in `years/<year>/results.json`, which is not committed.
+
+For each day, `yarn results`:
+
+- reads the puzzle title and your stars from the puzzle page on adventofcode.com, unless the day already has both stars;
+- times both parts on your input, but only when the code of the solution changed since it was last timed.
+
+The code counts as changed when its fingerprint differs: a hash of `index.js` and every local module it imports, such as other files of the day or `utils.js`. A change in `utils.js` therefore times again the days that import it, and only them. Package updates do not count.
+
+The deploy starts from the results the site already publishes at `<site>/<year>/results.json`, so a failed or skipped deploy never loses a change: the next one finds the old fingerprint and times the day. When nothing is published yet, as on the first deploy, every day is timed; the slowest solutions make that run take several minutes. Times are measured on the GitHub runner, so all days are compared on the same machine.
+
+A day that cannot be timed, for example because its input could not be downloaded, keeps its previous time, gets a warning on the workflow run, and is tried again on the next deploy. A part that throws is shown as failed until its code changes.
+
+Run it locally to preview the site with fresh data:
 
 ```sh
+yarn results                 # every year, changed solutions only
 yarn results -y 2026 -d 9    # one day
-yarn results -y 2026         # every day of the year
+yarn results -y 2026 --force # time every day of the year, changed or not
 ```
 
-`yarn results` reads the puzzle title and your stars from the puzzle page on adventofcode.com, times both parts on your input, and saves the file. Days that already have both stars are not requested again. It waits a second between requests.
+AoC is requested at most once a second.
 
 ### Writing up a solution
 
@@ -176,7 +190,16 @@ Add `years/<year>/day<day>/notes.md` in Markdown. The day page shows it above th
 ### Deploying
 
 1. In the repository on GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**. This is needed once.
-2. Push to `main`. The [`Site` workflow](.github/workflows/site.yml) builds the site and deploys it to `https://<user>.github.io/<repo>/`.
+2. Add the secrets the deploy uses to download inputs and read your stars, once:
+
+   ```sh
+   gh secret set AOC_SESSION      # paste the session cookie
+   gh secret set AOC_USER_AGENT   # e.g. github.com/<user>/<repo> by <your email>
+   ```
+
+   Secrets are not shown in the logs. The session cookie expires about once a month; set it again when the workflow warns that it is invalid. Inputs downloaded on GitHub stay on the runner and are not published.
+
+3. Push to `main`. The [`Site` workflow](.github/workflows/site.yml) builds the site and deploys it to `https://<user>.github.io/<repo>/`.
 
 The workflow runs only when the site, the solutions or the dependencies change. To deploy by hand, run it from the **Actions** tab.
 
@@ -204,11 +227,14 @@ commands/
   solve.js             runs a day (yarn start, yarn dev)
   bench.js             times every day of a year (yarn bench)
   results.js           saves data for the site (yarn results)
+  fingerprint.js       tells whether the code of a solution changed
+  puzzle.js            reads the title and the stars of a puzzle
   input.js             finds and downloads inputs
   aoc.js               requests to adventofcode.com
   measure.js           times a function
+  years.js             year and day folders
 years/<year>/
-  results.json         titles, stars and times for the site
+  results.json         titles, stars and times for the site (not committed)
   day<day>/
     index.js           the solution: part1 and part2
     notes.md           optional write-up for the site

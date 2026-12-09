@@ -32,7 +32,7 @@ const dayDir = (year: number, day: number) =>
   path.join(YEARS_DIR, String(year), `day${day}`)
 
 // Written by `yarn results`
-function readResults(year: number): Results {
+export function readResults(year: number): Results {
   const file = path.join(YEARS_DIR, String(year), 'results.json')
 
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}

@@ -1,95 +1,127 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import yargs from 'yargs/yargs'
-import { fetchFromAoc } from './aoc.js'
-import { getInput, listDays } from './input.js'
+import { fingerprint } from './fingerprint.js'
+import { getInput } from './input.js'
 import { formatTime, timePart } from './measure.js'
+import { fetchPuzzle } from './puzzle.js'
+import { dayDir, listDays, listYears, yearDir } from './years.js'
 
-const { year, day: onlyDay } = yargs(process.argv.slice(2))
-  .usage('Usage: $0 --year [num] [--day [num]]')
+const {
+  year: onlyYear,
+  day: onlyDay,
+  force: isForced,
+} = yargs(process.argv.slice(2))
+  .usage('Usage: $0 [--year [num] [--day [num]]] [--force]')
   .options({
     year: {
       alias: 'y',
-      describe: 'Year',
+      describe: 'Only this year (default: every year)',
       type: 'number',
-      demandOption: true,
     },
     day: {
       alias: 'd',
-      describe: 'Update only this day',
+      describe: 'Only this day of the year',
       type: 'number',
+      implies: 'year',
+    },
+    force: {
+      alias: 'f',
+      describe: 'Time the solutions whose code did not change too',
+      type: 'boolean',
+      default: false,
     },
   })
   .parse()
 
-const file = path.resolve(import.meta.dirname, `../years/${year}/results.json`)
-const results = fs.existsSync(file)
-  ? JSON.parse(fs.readFileSync(file, 'utf8'))
-  : {}
+// In GitHub Actions a warning becomes an annotation on the run
+const warn = (message) =>
+  console.warn(process.env.GITHUB_ACTIONS ? `::warning::${message}` : message)
 
-const PROGRESS = [
-  ['Both parts of this puzzle are complete', 2],
-  ['The first half of this puzzle is complete', 1],
-]
-const ENTITIES = {
-  '&amp;': '&',
-  '&lt;': '<',
-  '&gt;': '>',
-  '&quot;': '"',
-  '&#39;': "'",
-  '&apos;': "'",
-}
-
-const decode = (text) =>
-  text.replace(/&(?:amp|lt|gt|quot|#39|apos);/g, (entity) => ENTITIES[entity])
-
-// Reads the title and the earned stars from the puzzle page; the page itself is not stored
-async function fetchPuzzle(day) {
-  const page = await fetchFromAoc(`${year}/day/${day}`)
-  const title = page.match(/<h2>--- Day \d+: (.+?) ---<\/h2>/)?.[1]
-  const stars = PROGRESS.find(([text]) => page.includes(text))?.[1] ?? 0
-
-  return { title: title && decode(title), stars }
-}
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const roundTime = ({ time }) =>
   time === undefined ? null : Math.round(time * 100) / 100
 const formatCell = (time) => (time === null ? 'failed' : formatTime(time))
 
-let requests = 0
-
-for (const day of onlyDay ? [onlyDay] : listDays(year)) {
-  const result = { ...results[day] }
-
-  // Both stars never change back, so AoC is asked only about the other days
-  if (result.stars !== 2) {
-    try {
-      if (requests++ > 0) await wait(1000)
-      Object.assign(result, await fetchPuzzle(day))
-    } catch (error) {
-      console.warn(`Day ${day}: ${error.message}`)
-    }
-  }
+function readResults(file) {
+  if (!fs.existsSync(file)) return {}
 
   try {
-    const { part1, part2 } = await import(`../years/${year}/day${day}/index.js`)
-    const input = await getInput(year, day, false)
-
-    result.time = [timePart(part1, input), timePart(part2, input)].map(
-      roundTime,
-    )
+    return JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch (error) {
-    console.warn(`Day ${day}: ${error.message}`)
+    warn(
+      `${file} is not valid JSON, every day is timed again: ${error.message}`,
+    )
+
+    return {}
   }
-
-  const { title = '', stars = 0, time = [null, null] } = result
-
-  results[day] = { title, stars, time }
-  console.log(
-    `Day ${String(day).padEnd(4)}${'★'.repeat(stars).padEnd(4)}${title.padEnd(32)}${time.map(formatCell).join('   ')}`,
-  )
 }
 
-fs.writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`)
-console.log(`\nSaved ${path.relative(process.cwd(), file)}`)
+// Both stars never change back, so AoC is asked only about the other days
+async function readPuzzle(year, day, saved) {
+  if (saved.stars === 2) return {}
+
+  try {
+    return await fetchPuzzle(year, day)
+  } catch (error) {
+    warn(`${year} day ${day}: ${error.message}`)
+
+    return {}
+  }
+}
+
+// Times both parts on the real input, unless the code is the one already timed
+async function timeSolution(year, day, saved) {
+  const entry = path.join(dayDir(year, day), 'index.js')
+  const current = fingerprint(entry)
+
+  if (!isForced && current === saved.fingerprint) {
+    return { time: saved.time, fingerprint: current, isUnchanged: true }
+  }
+
+  const input = await getInput(year, day, false)
+  const solution = await import(pathToFileURL(entry).href).catch((error) => {
+    warn(`${year} day ${day}: ${error.message}`)
+
+    return {}
+  })
+  const time = [solution.part1, solution.part2].map((solve) =>
+    roundTime(timePart(solve, input)),
+  )
+
+  return { time, fingerprint: current, isUnchanged: false }
+}
+
+async function updateDay(year, day, saved = {}) {
+  const puzzle = await readPuzzle(year, day, saved)
+  const timing = await timeSolution(year, day, saved).catch((error) => {
+    warn(`${year} day ${day}: ${error.message}`)
+
+    // Without a fingerprint the day is timed again on the next run
+    return { time: saved.time, fingerprint: undefined, isUnchanged: false }
+  })
+  const { title = '', stars = 0 } = { ...saved, ...puzzle }
+  const { time = [null, null], isUnchanged } = timing
+
+  console.log(
+    `Day ${String(day).padEnd(4)}${'★'.repeat(stars).padEnd(4)}${title.padEnd(32)}${time.map((cell) => formatCell(cell).padEnd(12)).join('')}${isUnchanged ? '(unchanged)' : ''}`,
+  )
+
+  return { title, stars, time, fingerprint: timing.fingerprint }
+}
+
+for (const year of onlyYear ? [onlyYear] : listYears()) {
+  const file = path.join(yearDir(year), 'results.json')
+  const saved = readResults(file)
+  // Without --day the file is rebuilt from the day folders, which drops removed days
+  const results = onlyDay ? { ...saved } : {}
+
+  console.log(`\n${year}`)
+
+  for (const day of onlyDay ? [onlyDay] : listDays(year)) {
+    results[day] = await updateDay(year, day, saved[day])
+  }
+
+  fs.writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`)
+  console.log(`Saved ${path.relative(process.cwd(), file)}`)
+}

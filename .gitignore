@@ -3,3 +3,4 @@ node_modules/
 years/**/input.txt
 site/dist/
 site/.astro/
+years/*/results.json

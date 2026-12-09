@@ -1,8 +1,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { loadEnvFile } from 'node:process'
+import { setTimeout as sleep } from 'node:timers/promises'
 
 const ENV_FILE = path.resolve(import.meta.dirname, '../.env')
+// adventofcode.com asks automated tools to keep their requests rare
+const REQUEST_INTERVAL = 1000
+
+let lastRequestAt = 0
 
 // Fetches a page of adventofcode.com as the logged-in user, e.g. "2026/day/8/input"
 export async function fetchFromAoc(page) {
@@ -15,6 +20,9 @@ export async function fetchFromAoc(page) {
       'AOC_SESSION is not set. Copy the "session" cookie from adventofcode.com into .env (see .env.example)',
     )
   }
+
+  await sleep(Math.max(0, lastRequestAt + REQUEST_INTERVAL - Date.now()))
+  lastRequestAt = Date.now()
 
   const response = await fetch(`https://adventofcode.com/${page}`, {
     headers: {

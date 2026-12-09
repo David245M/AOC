@@ -6,7 +6,8 @@ on:
     paths:
       - "site/**"
       - "years/**"
-      - "commands/measure.js"
+      - "commands/**"
+      - "utils.js"
       - "package.json"
       - "yarn.lock"
       - ".github/workflows/site.yml"
@@ -25,6 +26,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The first deploy times every solution, the slowest take minutes
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -37,6 +40,28 @@ jobs:
         uses: actions/configure-pages@v6
 
       - run: yarn install --frozen-lockfile
+
+      # The site publishes years/<year>/results.json with a fingerprint of each solution;
+      # starting from the published copy, only the solutions changed since are timed
+      - name: Restore the published results
+        run: |
+          for dir in years/*/; do
+            year=$(basename "$dir")
+            if curl --fail --silent --show-error --location "$BASE_URL/$year/results.json" --output "${dir}results.json"; then
+              echo "$year: restored"
+            else
+              rm -f "${dir}results.json"
+              echo "$year: nothing published yet, every day is timed"
+            fi
+          done
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+
+      - name: Update the results
+        run: yarn results
+        env:
+          AOC_SESSION: ${{ secrets.AOC_SESSION }}
+          AOC_USER_AGENT: ${{ secrets.AOC_USER_AGENT }}
 
       - run: yarn site:build
         env:
