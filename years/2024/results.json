@@ -1,0 +1,82 @@
+{
+  "1": {
+    "title": "Historian Hysteria",
+    "stars": 2,
+    "time": [
+      0.55,
+      4.82
+    ]
+  },
+  "2": {
+    "title": "Red-Nosed Reports",
+    "stars": 2,
+    "time": [
+      1.7,
+      1.43
+    ]
+  },
+  "3": {
+    "title": "Mull It Over",
+    "stars": 2,
+    "time": [
+      0.59,
+      0.32
+    ]
+  },
+  "4": {
+    "title": "Ceres Search",
+    "stars": 2,
+    "time": [
+      6.36,
+      6.47
+    ]
+  },
+  "5": {
+    "title": "Print Queue",
+    "stars": 2,
+    "time": [
+      8.46,
+      7.95
+    ]
+  },
+  "6": {
+    "title": "Guard Gallivant",
+    "stars": 2,
+    "time": [
+      12.64,
+      5951.02
+    ]
+  },
+  "7": {
+    "title": "Bridge Repair",
+    "stars": 2,
+    "time": [
+      1729.89,
+      93326.45
+    ]
+  },
+  "8": {
+    "title": "Resonant Collinearity",
+    "stars": 2,
+    "time": [
+      0.62,
+      0.85
+    ]
+  },
+  "9": {
+    "title": "Disk Fragmenter",
+    "stars": 2,
+    "time": [
+      583.5,
+      72169.63
+    ]
+  },
+  "10": {
+    "title": "Hoof It",
+    "stars": 2,
+    "time": [
+      3.82,
+      1.6
+    ]
+  }
+}

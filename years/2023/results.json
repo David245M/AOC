@@ -1,0 +1,18 @@
+{
+  "10": {
+    "title": "Pipe Maze",
+    "stars": 1,
+    "time": [
+      1.68,
+      0.71
+    ]
+  },
+  "25": {
+    "title": "Snowverload",
+    "stars": 0,
+    "time": [
+      231142.71,
+      0.06
+    ]
+  }
+}
