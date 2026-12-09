@@ -1,10 +1,11 @@
 ---
 import type { MarkdownInstance } from 'astro'
 import { Code } from 'astro:components'
+import PartTime from '../../components/PartTime.astro'
 import Prompt from '../../components/Prompt.astro'
 import Stars from '../../components/Stars.astro'
 import Layout from '../../layouts/Layout.astro'
-import { formatPartTime, padDay } from '../../lib/format'
+import { padDay } from '../../lib/format'
 import { href } from '../../lib/href'
 import { getSolutionFiles, getYears, puzzleUrl } from '../../lib/years'
 
@@ -26,12 +27,20 @@ export function getStaticPaths() {
 const { info, previousDay, nextDay } = Astro.props
 const { year, day } = info
 const files = getSolutionFiles(year, day)
-// Optional write-ups: years/<year>/day<day>/notes.md
-const writeUps = import.meta.glob<MarkdownInstance<Record<string, unknown>>>(
-  '../../../../years/*/day*/notes.md',
+// Optional write-ups: any Markdown file of the day, such as README.md
+const markdownFiles = import.meta.glob<
+  MarkdownInstance<Record<string, unknown>>
+>('../../../../years/*/day*/*.md')
+const dayPrefix = `../../../../years/${year}/day${day}/`
+const writeUps = await Promise.all(
+  Object.entries(markdownFiles)
+    .filter(([file]) => file.startsWith(dayPrefix))
+    .toSorted(([a], [b]) => a.localeCompare(b))
+    .map(async ([file, load]) => ({
+      name: file.slice(dayPrefix.length),
+      Content: (await load()).Content,
+    })),
 )
-const loadNotes = writeUps[`../../../../years/${year}/day${day}/notes.md`]
-const Notes = loadNotes ? (await loadNotes()).Content : null
 const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
 ---
 
@@ -46,21 +55,26 @@ const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
     <h1>{heading}</h1>
     <p class="meta">
       <Stars count={info.stars} />
-      <span>part 1 · {formatPartTime(info.time[0])}</span>
-      <span>part 2 · {formatPartTime(info.time[1])}</span>
+      {
+        info.parts.map((part, index) => (
+          <span>
+            part {index + 1} · <PartTime {...part} />
+          </span>
+        ))
+      }
       <a href={puzzleUrl(year, day)}>puzzle on Advent of Code ↗</a>
     </p>
   </header>
 
   {
-    Notes && (
-      <section class="notes">
-        <Prompt command="cat notes.md" />
+    writeUps.map(({ name, Content }) => (
+      <section>
+        <Prompt command={`cat ${name}`} />
         <div class="prose">
-          <Notes />
+          <Content />
         </div>
       </section>
-    )
+    ))
   }
 
   {
@@ -103,10 +117,18 @@ const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
     border-left: 2px solid var(--pine);
   }
 
-  .prose :global(h2),
-  .prose :global(h3) {
+  .prose :global(:is(h1, h2, h3)) {
     margin: 1.2em 0 0.4em;
     color: var(--gold);
+  }
+
+  .prose > :global(:first-child) {
+    margin-top: 0.6em;
+  }
+
+  .prose :global(h1)::before {
+    content: '# ';
+    color: var(--faint);
   }
 
   .prose :global(h2)::before {
@@ -124,6 +146,45 @@ const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
     border-radius: 4px;
     background: var(--raised);
     color: var(--frost);
+  }
+
+  .prose :global(ul) {
+    padding-left: 2ch;
+    list-style: '- ';
+  }
+
+  .prose :global(li::marker) {
+    color: var(--pine);
+  }
+
+  .prose :global(blockquote) {
+    margin: 1em 0;
+    padding-left: 2ch;
+    border-left: 2px solid var(--faint);
+    color: var(--muted);
+  }
+
+  .prose :global(pre.astro-code) {
+    margin: 1em 0;
+  }
+
+  .prose :global(table) {
+    border-collapse: collapse;
+  }
+
+  .prose :global(:is(th, td)) {
+    padding: 4px 12px;
+    border-bottom: 1px dashed var(--border);
+    text-align: left;
+  }
+
+  .prose :global(hr) {
+    border: 0;
+    border-top: 1px dashed var(--border);
+  }
+
+  .prose :global(img) {
+    max-width: 100%;
   }
 
   .pager {

@@ -1,7 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { isPartSolved } from './format'
 
 const YEARS_DIR = __YEARS_DIR__
+const PART_INDEXES = [0, 1]
 
 // Advent of Code has 12 puzzles a year since 2025 and had 25 before
 export const daysInYear = (year: number) => (year >= 2025 ? 12 : 25)
@@ -9,14 +11,19 @@ export const daysInYear = (year: number) => (year >= 2025 ? 12 : 25)
 export const puzzleUrl = (year: number, day: number) =>
   `https://adventofcode.com/${year}/day/${day}`
 
+interface PartInfo {
+  isSolved: boolean
+  // Milliseconds; null when the part is not solved or its solution throws
+  time: number | null
+}
+
 export interface DayInfo {
   year: number
   day: number
   hasSolution: boolean
   title: string
   stars: number
-  // Milliseconds per part; null when the part failed or was not run
-  time: (number | null)[]
+  parts: PartInfo[]
 }
 
 export interface YearInfo {
@@ -26,7 +33,14 @@ export interface YearInfo {
   maxStars: number
 }
 
-type Results = Record<string, Partial<Omit<DayInfo, 'year' | 'day'>>>
+interface SavedDay {
+  title: string
+  stars: number
+  time: (number | null)[]
+  fingerprint: string
+}
+
+type Results = Record<string, Partial<SavedDay>>
 
 const dayDir = (year: number, day: number) =>
   path.join(YEARS_DIR, String(year), `day${day}`)
@@ -44,8 +58,12 @@ export function getYear(year: number): YearInfo {
     const day = index + 1
     const { title = '', stars = 0, time = [] } = results[day] ?? {}
     const hasSolution = fs.existsSync(path.join(dayDir(year, day), 'index.js'))
+    const parts = PART_INDEXES.map((index) => ({
+      isSolved: isPartSolved(stars, index),
+      time: time[index] ?? null,
+    }))
 
-    return { year, day, hasSolution, title, stars, time }
+    return { year, day, hasSolution, title, stars, parts }
   })
 
   return {

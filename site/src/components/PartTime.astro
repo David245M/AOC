@@ -1,0 +1,27 @@
+---
+import { formatPartTime } from '../lib/format'
+
+interface Props {
+  isSolved: boolean
+  time: number | null
+}
+
+const { isSolved, time } = Astro.props
+const isFailed = isSolved && time === null
+---
+
+<span
+  class:list={{ failed: isFailed, unsolved: !isSolved }}
+  title={isFailed ? 'The solution in the repository throws on the input' : undefined}
+  >{formatPartTime(time, isSolved)}</span
+>
+
+<style>
+  .failed {
+    color: var(--berry);
+  }
+
+  .unsolved {
+    color: var(--faint);
+  }
+</style>

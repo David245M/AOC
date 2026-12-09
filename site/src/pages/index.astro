@@ -13,6 +13,8 @@ const maxStars = years.reduce((sum, year) => sum + year.maxStars, 0)
 
 const DAY_GLYPH = ['·', '☆', '★']
 const AVATAR_SIZE = 64
+// Every calendar gets as many slots as the longest year, so years of 12 and 25 days line up
+const calendarSlots = Math.max(...years.map(({ days }) => days.length))
 ---
 
 <Layout title={`december.log · ${author.name}`}>
@@ -48,7 +50,7 @@ const AVATAR_SIZE = 64
   </section>
 
   <Prompt command="ls years" hasCaret />
-  <ul class="years">
+  <ul class="years" style={`--slots: ${calendarSlots}`}>
     {
       years.map((year, index) => (
         <li class="rise-in" style={`--i: ${index}`}>
@@ -126,6 +128,9 @@ const AVATAR_SIZE = 64
   }
 
   .years {
+    --slot: 1.4ch;
+
+    container: years / inline-size;
     display: grid;
     gap: 10px;
     margin: 0;
@@ -133,11 +138,12 @@ const AVATAR_SIZE = 64
     list-style: none;
   }
 
+  /* Narrow: the year, the calendar and the progress go one under another */
   .card {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 4px 24px;
+    gap: 6px 3ch;
     padding: 10px 14px;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -162,8 +168,19 @@ const AVATAR_SIZE = 64
     font-size: 18px;
   }
 
+  /* Fixed slots: a star drawn by a fallback font cannot shift the days after it */
   .calendar {
-    letter-spacing: 0.15em;
+    display: grid;
+    grid-template-columns: repeat(var(--slots), minmax(0, var(--slot)));
+    justify-items: center;
+    line-height: 1.4;
+  }
+
+  /* Wide: one row with aligned columns */
+  @container years (min-width: 72ch) {
+    .card {
+      grid-template-columns: auto calc(var(--slots) * var(--slot)) minmax(0, 1fr);
+    }
   }
 
   .day-0 {

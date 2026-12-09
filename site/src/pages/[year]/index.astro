@@ -1,10 +1,11 @@
 ---
 import BigDigits from '../../components/BigDigits.astro'
+import PartTime from '../../components/PartTime.astro'
 import Progress from '../../components/Progress.astro'
 import Prompt from '../../components/Prompt.astro'
 import Stars from '../../components/Stars.astro'
 import Layout from '../../layouts/Layout.astro'
-import { formatPartTime, padDay } from '../../lib/format'
+import { padDay } from '../../lib/format'
 import { href } from '../../lib/href'
 import { getYears } from '../../lib/years'
 
@@ -60,8 +61,11 @@ const { info } = Astro.props
               <td>
                 <Stars count={day.stars} />
               </td>
-              <td class="time">{formatPartTime(day.time[0])}</td>
-              <td class="time">{formatPartTime(day.time[1])}</td>
+              {day.parts.map((part, index) => (
+                <td class="time" data-label={`part ${index + 1}`}>
+                  <PartTime {...part} />
+                </td>
+              ))}
             </tr>
           ))
         }
@@ -80,6 +84,7 @@ const { info } = Astro.props
   }
 
   .table-scroll {
+    container: results / inline-size;
     overflow-x: auto;
   }
 
@@ -127,5 +132,66 @@ const { info } = Astro.props
   .note {
     margin-top: 16px;
     font-size: 12px;
+  }
+
+  /* Narrow: the times of a day go on a second line, under its title */
+  @container results (max-width: 60ch) {
+    table,
+    tbody {
+      display: block;
+    }
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: 2ch max-content minmax(0, 1fr) auto;
+      gap: 2px 1.5ch;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+      white-space: normal;
+    }
+
+    td:nth-child(2) {
+      grid-column: 2 / 4;
+    }
+
+    .time {
+      grid-row: 2;
+      font-size: 13px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .time:nth-child(4) {
+      grid-column: 2;
+    }
+
+    .time:nth-child(5) {
+      grid-column: 3;
+    }
+
+    .time::before {
+      content: attr(data-label) ' ';
+      color: var(--faint);
+    }
+  }
+
+  @container results (max-width: 34ch) {
+    .time:nth-child(5) {
+      grid-row: 3;
+      grid-column: 2;
+    }
   }
 </style>

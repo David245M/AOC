@@ -79,8 +79,11 @@ const html = rows
     user-select: none;
   }
 
+  /* The font has no star: a fallback one of another width must not shift the row */
   .tree :global(.star) {
-    display: inline-block;
+    display: inline-flex;
+    justify-content: center;
+    width: 1ch;
     color: var(--gold);
     animation: pulse 2.4s ease-in-out infinite;
   }

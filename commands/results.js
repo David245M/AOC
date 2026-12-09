@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 import yargs from 'yargs/yargs'
 import { fingerprint } from './fingerprint.js'
 import { getInput } from './input.js'
-import { formatTime, timePart } from './measure.js'
+import { formatPartTime, isPartSolved, timePart } from './measure.js'
 import { fetchPuzzle } from './puzzle.js'
 import { dayDir, listDays, listYears, yearDir } from './years.js'
 
@@ -39,9 +39,9 @@ const {
 const warn = (message) =>
   console.warn(process.env.GITHUB_ACTIONS ? `::warning::${message}` : message)
 
-const roundTime = ({ time }) =>
-  time === undefined ? null : Math.round(time * 100) / 100
-const formatCell = (time) => (time === null ? 'failed' : formatTime(time))
+const NO_TIME = [null, null]
+
+const roundTime = (time) => Math.round(time * 100) / 100
 
 function readResults(file) {
   if (!fs.existsSync(file)) return {}
@@ -70,41 +70,68 @@ async function readPuzzle(year, day, saved) {
   }
 }
 
-// Times both parts on the real input, unless the code is the one already timed
-async function timeSolution(year, day, saved) {
+// A module that does not load gets a warning and counts as failing
+async function loadSolution(year, day, entry) {
+  try {
+    return await import(pathToFileURL(entry).href)
+  } catch (error) {
+    warn(`${year} day ${day}: ${error.message}`)
+
+    return null
+  }
+}
+
+// Times the solved parts on the real input, unless the same code was already
+// timed with the same stars. Unsolved parts are never run: their code may be
+// a stub or unfinished, and may not even stop.
+async function timeSolution(year, day, saved, stars) {
   const entry = path.join(dayDir(year, day), 'index.js')
   const current = fingerprint(entry)
+  const isUnchanged =
+    !isForced && current === saved.fingerprint && stars === saved.stars
 
-  if (!isForced && current === saved.fingerprint) {
-    return { time: saved.time, fingerprint: current, isUnchanged: true }
+  if (isUnchanged || stars === 0) {
+    return { time: saved.time, fingerprint: current, isUnchanged }
   }
 
   const input = await getInput(year, day, false)
-  const solution = await import(pathToFileURL(entry).href).catch((error) => {
-    warn(`${year} day ${day}: ${error.message}`)
+  const solution = await loadSolution(year, day, entry)
 
-    return {}
+  if (!solution) return { time: NO_TIME, fingerprint: current, isUnchanged }
+
+  const time = [solution.part1, solution.part2].map((solve, index) => {
+    if (!isPartSolved(stars, index)) return null
+
+    const part = timePart(solve, input)
+
+    if (!part.error) return roundTime(part.time)
+
+    warn(`${year} day ${day} part ${index + 1}: ${part.error.message}`)
+
+    return null
   })
-  const time = [solution.part1, solution.part2].map((solve) =>
-    roundTime(timePart(solve, input)),
-  )
 
-  return { time, fingerprint: current, isUnchanged: false }
+  return { time, fingerprint: current, isUnchanged }
 }
 
 async function updateDay(year, day, saved = {}) {
   const puzzle = await readPuzzle(year, day, saved)
-  const timing = await timeSolution(year, day, saved).catch((error) => {
+  const { title = '', stars = 0 } = { ...saved, ...puzzle }
+  const timing = await timeSolution(year, day, saved, stars).catch((error) => {
     warn(`${year} day ${day}: ${error.message}`)
 
     // Without a fingerprint the day is timed again on the next run
     return { time: saved.time, fingerprint: undefined, isUnchanged: false }
   })
-  const { title = '', stars = 0 } = { ...saved, ...puzzle }
-  const { time = [null, null], isUnchanged } = timing
+  const time = (timing.time ?? NO_TIME).map((cell, index) =>
+    isPartSolved(stars, index) ? cell : null,
+  )
+  const cells = time.map((cell, index) =>
+    formatPartTime(cell, isPartSolved(stars, index)).padEnd(12),
+  )
 
   console.log(
-    `Day ${String(day).padEnd(4)}${'★'.repeat(stars).padEnd(4)}${title.padEnd(32)}${time.map((cell) => formatCell(cell).padEnd(12)).join('')}${isUnchanged ? '(unchanged)' : ''}`,
+    `Day ${String(day).padEnd(4)}${'★'.repeat(stars).padEnd(4)}${title.padEnd(32)}${cells.join('')}${timing.isUnchanged ? '(unchanged)' : ''}`,
   )
 
   return { title, stars, time, fingerprint: timing.fingerprint }

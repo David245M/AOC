@@ -16,24 +16,74 @@ const GLYPHS: Record<string, string[]> = {
   '8': ['███', '█ █', '███', '█ █', '███'],
   '9': ['███', '█ █', '███', '  █', '███'],
 }
-const HEIGHT = GLYPHS['0'].length
+const ROWS = GLYPHS['0'].length
+// A block has the proportions of a full block character in a monospace font
+const BLOCK_WIDTH = 3
+const BLOCK_HEIGHT = 5
+// Screen pixels per unit; a whole number keeps the edges of the blocks sharp
+const SCALE = 3
 
 const { text } = Astro.props
-const lines = Array.from({ length: HEIGHT }, (_, row) =>
+const lines = Array.from({ length: ROWS }, (_, row) =>
   [...text].map((char) => GLYPHS[char]?.[row] ?? '   ').join(' '),
 )
+// The blocks of a row that touch are drawn as one rectangle, so no seams show
+const runs = lines.flatMap((line, row) =>
+  [...line.matchAll(/█+/g)].map((match) => ({
+    x: match.index * BLOCK_WIDTH,
+    y: row * BLOCK_HEIGHT,
+    width: match[0].length * BLOCK_WIDTH,
+  })),
+)
+const width = lines[0].length * BLOCK_WIDTH
+const height = ROWS * BLOCK_HEIGHT
+const gradientId = `big-digits-${text}`
 ---
 
-<pre class="big-digits" role="img" aria-label={text}>{lines.join('\n')}</pre>
+<svg
+  class="big-digits"
+  role="img"
+  aria-label={text}
+  viewBox={`0 0 ${width} ${height}`}
+  width={width * SCALE}
+  height={height * SCALE}
+  shape-rendering="crispEdges"
+>
+  <defs>
+    <linearGradient
+      id={gradientId}
+      gradientUnits="userSpaceOnUse"
+      x1="0"
+      y1="0"
+      x2={width}
+      y2={height / 2}
+    >
+      <stop offset="0" class="pine"></stop>
+      <stop offset="0.6" class="frost"></stop>
+      <stop offset="1" class="gold"></stop>
+    </linearGradient>
+  </defs>
+  <g fill={`url(#${gradientId})`}>
+    {runs.map((run) => <rect {...run} height={BLOCK_HEIGHT} />)}
+  </g>
+</svg>
 
 <style>
   .big-digits {
-    display: inline-block;
-    margin: 0;
-    font-size: 14px;
-    line-height: 1;
-    background: linear-gradient(100deg, var(--pine), var(--frost) 60%, var(--gold));
-    background-clip: text;
-    color: transparent;
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .pine {
+    stop-color: var(--pine);
+  }
+
+  .frost {
+    stop-color: var(--frost);
+  }
+
+  .gold {
+    stop-color: var(--gold);
   }
 </style>

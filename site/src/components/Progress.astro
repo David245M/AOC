@@ -4,37 +4,51 @@ interface Props {
   max: number
 }
 
-const WIDTH = 24
 const { value, max } = Astro.props
-const filled = max === 0 ? 0 : Math.round((WIDTH * value) / max)
+const ratio = max === 0 ? 0 : value / max
 ---
 
 <span class="progress" aria-label={`${value} of ${max} stars`}>
-  <span aria-hidden="true">
-    [<span class="filled">{'█'.repeat(filled)}</span><span class="empty"
-      >{'░'.repeat(WIDTH - filled)}</span
-    >]
-  </span>
+  <span class="track" aria-hidden="true"
+    >[<span class="bar" style={`--ratio: ${ratio}`}></span>]</span
+  >
   <span class="count">★ {value}/{max}</span>
 </span>
 
 <style>
   .progress {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0 1ch;
     color: var(--muted);
   }
 
-  .filled {
-    color: var(--pine);
+  /* Drawn with CSS, not with block characters: fonts give those different widths */
+  .track {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 12ch;
+    max-width: 26ch;
   }
 
-  .empty {
-    color: var(--faint);
+  .bar {
+    flex: 1;
+    height: 1.1em;
+    margin: 0 2px;
+    background:
+      linear-gradient(
+        90deg,
+        var(--pine) calc(var(--ratio) * 100%),
+        transparent 0
+      ),
+      radial-gradient(circle, var(--faint) 0.8px, transparent 1.2px) 0 0 / 3px
+        3px;
   }
 
   .count {
     color: var(--gold);
+    white-space: nowrap;
   }
 </style>
