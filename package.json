@@ -32,9 +32,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@astrojs/markdown-satteri": "0.4.10",
     "@biomejs/biome": "2.6.10",
     "@types/node": "24.19.4",
     "astro": "7.4.14",
+    "katex": "0.19.1",
     "oxlint": "1.97.0",
     "typescript": "6.0.3"
   },

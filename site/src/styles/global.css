@@ -103,6 +103,33 @@ code {
   overflow-x: auto;
 }
 
+/* //> comments in solutions, see src/lib/notes.ts. As wide as the visible block, so the text wraps */
+.astro-code .note {
+  display: inline-block;
+  width: calc(100% - var(--indent));
+  margin: 4px 0 4px var(--indent);
+  padding: 6px 12px;
+  border-left: 2px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  color: var(--text);
+  white-space: normal;
+  vertical-align: top;
+}
+
+/* Inline code in a write-up and in a note */
+.prose :not(pre) > code,
+.astro-code .note code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--raised);
+  color: var(--frost);
+}
+
+.astro-code .note strong {
+  color: var(--gold);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

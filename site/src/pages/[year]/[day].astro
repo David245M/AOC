@@ -1,12 +1,14 @@
 ---
 import type { MarkdownInstance } from 'astro'
 import { Code } from 'astro:components'
+import 'katex/dist/katex.min.css'
 import PartTime from '../../components/PartTime.astro'
 import Prompt from '../../components/Prompt.astro'
 import Stars from '../../components/Stars.astro'
 import Layout from '../../layouts/Layout.astro'
 import { padDay } from '../../lib/format'
 import { href } from '../../lib/href'
+import { notesTransformer } from '../../lib/notes'
 import { getSolutionFiles, getYears, puzzleUrl } from '../../lib/years'
 
 export function getStaticPaths() {
@@ -27,20 +29,12 @@ export function getStaticPaths() {
 const { info, previousDay, nextDay } = Astro.props
 const { year, day } = info
 const files = getSolutionFiles(year, day)
-// Optional write-ups: any Markdown file of the day, such as README.md
-const markdownFiles = import.meta.glob<
-  MarkdownInstance<Record<string, unknown>>
->('../../../../years/*/day*/*.md')
-const dayPrefix = `../../../../years/${year}/day${day}/`
-const writeUps = await Promise.all(
-  Object.entries(markdownFiles)
-    .filter(([file]) => file.startsWith(dayPrefix))
-    .toSorted(([a], [b]) => a.localeCompare(b))
-    .map(async ([file, load]) => ({
-      name: file.slice(dayPrefix.length),
-      Content: (await load()).Content,
-    })),
+// Optional write-up: years/<year>/day<day>/README.md
+const writeUps = import.meta.glob<MarkdownInstance<Record<string, unknown>>>(
+  '../../../../years/*/day*/README.md',
 )
+const loadWriteUp = writeUps[`../../../../years/${year}/day${day}/README.md`]
+const WriteUp = loadWriteUp ? (await loadWriteUp()).Content : null
 const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
 ---
 
@@ -67,21 +61,26 @@ const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
   </header>
 
   {
-    writeUps.map(({ name, Content }) => (
+    WriteUp && (
       <section>
-        <Prompt command={`cat ${name}`} />
+        <Prompt command="cat README.md" />
         <div class="prose">
-          <Content />
+          <WriteUp />
         </div>
       </section>
-    ))
+    )
   }
 
   {
     files.map((file, index) => (
       <section>
         <Prompt command={`cat ${file.name}`} hasCaret={index === files.length - 1} />
-        <Code code={file.code} lang="js" theme="vitesse-dark" />
+        <Code
+          code={file.code}
+          lang="js"
+          theme="vitesse-dark"
+          transformers={[notesTransformer]}
+        />
       </section>
     ))
   }
@@ -126,6 +125,7 @@ const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
     margin-top: 0.6em;
   }
 
+  /* Rendered Markdown keeps its marks, as in a terminal */
   .prose :global(h1)::before {
     content: '# ';
     color: var(--faint);
@@ -141,13 +141,6 @@ const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
     color: var(--faint);
   }
 
-  .prose :global(:not(pre) > code) {
-    padding: 1px 5px;
-    border-radius: 4px;
-    background: var(--raised);
-    color: var(--frost);
-  }
-
   .prose :global(ul) {
     padding-left: 2ch;
     list-style: '- ';
@@ -155,6 +148,12 @@ const heading = `Day ${day}${info.title ? `: ${info.title}` : ''}`
 
   .prose :global(li::marker) {
     color: var(--pine);
+  }
+
+  /* A long formula scrolls on its own instead of widening the page */
+  .prose :global(.katex-display) {
+    overflow: auto hidden;
+    padding: 2px 0;
   }
 
   .prose :global(blockquote) {

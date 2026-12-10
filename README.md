@@ -165,13 +165,15 @@ Every deploy updates the titles, stars and times itself: you only push the solut
 For each day, `yarn results`:
 
 - reads the puzzle title and your stars from the puzzle page on adventofcode.com, unless the day already has both stars;
-- times both parts on your input, but only when the code of the solution changed since it was last timed.
+- times the solved parts on your input, but only when the code of the solution or your stars changed since it was last timed.
+
+A part counts as solved once AoC gave you its star. Unsolved parts are never run, as their code may be a stub or may not stop; the site shows `—` for them.
 
 The code counts as changed when its fingerprint differs: a hash of `index.js` and every local module it imports, such as other files of the day or `utils.js`. A change in `utils.js` therefore times again the days that import it, and only them. Package updates do not count.
 
 The deploy starts from the results the site already publishes at `<site>/<year>/results.json`, so a failed or skipped deploy never loses a change: the next one finds the old fingerprint and times the day. When nothing is published yet, as on the first deploy, every day is timed; the slowest solutions make that run take several minutes. Times are measured on the GitHub runner, so all days are compared on the same machine.
 
-A day that cannot be timed, for example because its input could not be downloaded, keeps its previous time, gets a warning on the workflow run, and is tried again on the next deploy. A part that throws is shown as failed until its code changes.
+A day that cannot be timed, for example because its input could not be downloaded, keeps its previous time, gets a warning on the workflow run, and is tried again on the next deploy. A solved part whose committed code throws shows as `failed` until its code changes; the warning on the run gives the error. Timing runs the committed code, so commit every file of a fix.
 
 Run it locally to preview the site with fresh data:
 
@@ -185,7 +187,9 @@ AoC is requested at most once a second.
 
 ### Writing up a solution
 
-Add `years/<year>/day<day>/notes.md` in Markdown. The day page shows it above the code.
+Add `years/<year>/day<day>/README.md`. The day page shows it above the code as `$ cat README.md`, and GitHub shows it when you open the folder. Other Markdown files of the day are not published.
+
+Formulas in LaTeX work in it: `$O(n \log n)$` inline and `$$ … $$` on a line of their own. They are rendered with [KaTeX](https://katex.org) when the site is built, and GitHub renders them too. A formula with an error shows in red, with the message in its tooltip.
 
 ### Deploying
 
@@ -237,7 +241,7 @@ years/<year>/
   results.json         titles, stars and times for the site (not committed)
   day<day>/
     index.js           the solution: part1 and part2
-    notes.md           optional write-up for the site
+    README.md          optional write-up for the site
     input-test.txt     the example from the puzzle text
     input.txt          your input (downloaded, gitignored)
 site/                  the Astro site
